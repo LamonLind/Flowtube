@@ -135,9 +135,11 @@ internal fun FullMusicPlayerContent(
     var showLyricsSheet by remember { mutableStateOf(false) }
     val lyricsShown =
         showLyricsSheet ||
-            isPlayerSheetExpanded &&
-                (uiState.isLyricsLoading || uiState.lyricsLoadError ||
-                    !uiState.lyrics.isNullOrBlank() || uiState.syncedLyrics.isNotEmpty())
+            (
+                isPlayerSheetExpanded &&
+                    (uiState.isLyricsLoading || uiState.lyricsLoadError ||
+                        !uiState.lyrics.isNullOrBlank() || uiState.syncedLyrics.isNotEmpty())
+            )
     DisposableEffect(lyricsShown) {
         onLyricsShownChange(lyricsShown)
         onDispose { onLyricsShownChange(false) }
