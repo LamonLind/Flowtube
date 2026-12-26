@@ -62,7 +62,7 @@ internal fun rememberPlayerPanes(): PlayerPanes {
 
 /**
  * Wide landscape windows: the top bar across the window, the player in the main pane (cover and
- * controls side by side when the pane is wide enough, stacked otherwise) and [sidePane] trailing.
+ * controls side by side when the pane is wide enough, stacked otherwise) and lyrics trailing.
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable

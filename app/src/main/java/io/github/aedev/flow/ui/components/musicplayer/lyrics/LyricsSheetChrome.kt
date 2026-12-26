@@ -42,6 +42,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -276,17 +277,13 @@ internal fun LyricsResyncButton(
         exit = fadeOut(tween(160)),
         modifier = modifier,
     ) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = Color.Black.copy(alpha = 0.42f),
-            contentColor = accent,
+        TextButton(
+            onClick = onClick,
+            colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = accent),
         ) {
-            IconButton(onClick = onClick) {
-                Icon(
-                    imageVector = Icons.Outlined.Sync,
-                    contentDescription = stringResource(R.string.ui_sync_lyrics),
-                )
-            }
+            Icon(imageVector = Icons.Outlined.Sync, contentDescription = null)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(stringResource(R.string.lyrics_resume_sync))
         }
     }
 }

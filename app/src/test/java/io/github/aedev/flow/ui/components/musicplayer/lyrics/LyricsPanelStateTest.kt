@@ -99,6 +99,12 @@ class LyricsPanelStateTest {
     }
 
     @Test
+    fun `active line selection follows the current main line and skips instrumental gaps`() {
+        assertThat(mainLineAt(lines, 5_500L)).isEqualTo(2)
+        assertThat(mainLineAt(lines, 3_000L)).isNull()
+    }
+
+    @Test
     fun `rows are laid out from the active row with gaps only before main lines`() {
         val items =
             listOf(

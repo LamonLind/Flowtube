@@ -12,7 +12,6 @@ import io.github.aedev.flow.data.localmedia.LocalMediaIds
 import io.github.aedev.flow.data.music.model.MusicTrack
 import io.github.aedev.flow.ui.components.layout.navigation.LocalMediaNavigator
 import io.github.aedev.flow.ui.components.musicplayer.queue.QueueActions
-import io.github.aedev.flow.ui.components.musicplayer.queue.QueueList
 import io.github.aedev.flow.ui.components.musicplayer.queue.QueuePullUpSheet
 import io.github.aedev.flow.ui.components.musicplayer.queue.QueuePullUpState
 import io.github.aedev.flow.ui.components.musicplayer.queue.QueueSheet
@@ -81,6 +80,7 @@ internal fun NowPlayingArtwork(
 internal fun NowPlayingHeader(
     title: String,
     artist: String,
+    thumbnailUrl: String?,
     track: MusicTrack?,
     uiState: MusicPlayerUiState,
     animateTrackText: Boolean,
@@ -88,6 +88,8 @@ internal fun NowPlayingHeader(
     viewModel: MusicPlayerViewModel,
     sheets: FullPlayerSheetState,
     artistScope: CoroutineScope,
+    compactHeader: Boolean = false,
+    onMoreClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val navigator = LocalMediaNavigator.current
@@ -114,15 +116,15 @@ internal fun NowPlayingHeader(
             onDownloadClick = { viewModel.downloadTrack() },
             onAddToPlaylist = { sheets.save = true },
             modifier = modifier,
+            compactArtworkUrl = thumbnailUrl.takeIf { compactHeader },
+            onMoreClick = onMoreClick,
         )
     }
 }
 
-/** The wide layout's side pane: Up next or the lyrics, which stop while the player is closed or the sheet covers them. */
+/** The wide layout's permanent lyrics pane; sync and animation stop while it is not visible. */
 @Composable
 internal fun NowPlayingSidePane(
-    tab: PlayerSidePaneTab,
-    onTabChange: (PlayerSidePaneTab) -> Unit,
     onOpenFullLyrics: () -> Unit,
     lyricsBackdrop: Color,
     uiState: MusicPlayerUiState,
@@ -130,46 +132,28 @@ internal fun NowPlayingSidePane(
     positionState: State<Long>,
     isPlayerSheetExpanded: Boolean,
     showLyricsSheet: Boolean,
-    queueSwipes: QueueSwipes,
-    queueActions: QueueActions,
+    fallbackArtwork: @Composable (Modifier) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     PlayerSidePane(
-        tab = tab,
-        onTabChange = onTabChange,
-        onOpenFullLyrics = onOpenFullLyrics,
         lyricsBackdrop = lyricsBackdrop,
-        upNext = {
-            QueueList(
-                queue = uiState.queue,
-                radioTracks = uiState.autoplaySuggestions,
-                currentIndex = uiState.currentQueueIndex,
-                // The warm tree stays composed while collapsed; the row waveform must not animate there.
-                isPlaying = uiState.isPlaying && isPlayerSheetExpanded,
-                isRadioLoading = uiState.isRadioLoading,
-                endlessRadioEnabled = uiState.endlessRadioEnabled,
-                downloadedTrackIds = uiState.downloadedTrackIds,
-                swipes = queueSwipes,
-                actions = queueActions,
-                clearNavigationBar = false,
-                selectEntry = true,
-            )
-        },
-        lyrics = {
-            NowPlayingLyricsPane(
-                uiState = uiState,
-                viewModel = viewModel,
-                accentColor = MaterialTheme.colorScheme.primary,
-                backdropColor = lyricsBackdrop,
-                positionState = positionState,
-                active = isPlayerSheetExpanded && !showLyricsSheet,
-            )
-        },
         modifier = modifier,
-    )
+    ) {
+        NowPlayingLyricsSurface(
+            uiState = uiState,
+            viewModel = viewModel,
+            accentColor = MaterialTheme.colorScheme.primary,
+            backdropColor = lyricsBackdrop,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            positionState = positionState,
+            active = isPlayerSheetExpanded && !showLyricsSheet,
+            onOpenFullScreen = onOpenFullLyrics,
+            fallbackArtwork = fallbackArtwork,
+        )
+    }
 }
 
-/** The queue pulled up over the phone layouts. */
+/** The queue pulled up over the player layouts without replacing the lyrics surface. */
 @Composable
 internal fun NowPlayingQueueSheet(
     state: QueuePullUpState,

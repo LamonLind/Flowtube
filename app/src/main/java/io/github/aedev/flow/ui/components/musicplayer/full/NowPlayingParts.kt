@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,6 +40,7 @@ import io.github.aedev.flow.R
 import io.github.aedev.flow.player.RepeatMode
 import io.github.aedev.flow.ui.components.musicplayer.controls.PlayerMainActionButtons
 import io.github.aedev.flow.ui.components.musicplayer.controls.PlayerSecondaryActions
+import io.github.aedev.flow.ui.components.shared.ArtworkThumbnail
 import io.github.aedev.flow.ui.components.shared.LocalMarqueeEnabled
 
 internal val PlayerHorizontalPadding = 28.dp
@@ -96,6 +98,8 @@ internal fun PlayerTrackHeader(
     onDownloadClick: () -> Unit,
     onAddToPlaylist: () -> Unit,
     modifier: Modifier = Modifier,
+    compactArtworkUrl: String? = null,
+    onMoreClick: () -> Unit = {},
 ) {
     val colorScheme = MaterialTheme.colorScheme
     Row(
@@ -103,6 +107,13 @@ internal fun PlayerTrackHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        compactArtworkUrl?.let { artworkUrl ->
+            ArtworkThumbnail(
+                thumbnailUrl = artworkUrl,
+                size = 48.dp,
+                shape = MaterialTheme.shapes.small,
+            )
+        }
         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
             AnimatedContent(
                 targetState = title,
@@ -147,6 +158,14 @@ internal fun PlayerTrackHeader(
                 onAddToPlaylist = onAddToPlaylist,
             )
         }
+        if (compactArtworkUrl != null) {
+            IconButton(onClick = onMoreClick) {
+                Icon(
+                    imageVector = Icons.Outlined.MoreVert,
+                    contentDescription = stringResource(R.string.more_options),
+                )
+            }
+        }
     }
 }
 
@@ -178,6 +197,7 @@ internal fun PlayerActionRow(
     queueActive: Boolean = false,
     sleepTimerActive: Boolean = false,
     onSleepTimerClick: (() -> Unit)? = null,
+    showMoreButton: Boolean = true,
 ) {
     val colorScheme = MaterialTheme.colorScheme
     Row(
@@ -198,21 +218,23 @@ internal fun PlayerActionRow(
             sleepTimerActive = sleepTimerActive,
             onSleepTimerClick = onSleepTimerClick,
         )
-        FilledTonalIconButton(
-            onClick = onMoreClick,
-            modifier = Modifier.size(42.dp),
-            shape = CircleShape,
-            colors =
-                IconButtonDefaults.filledTonalIconButtonColors(
-                    containerColor = colorScheme.secondaryContainer,
-                    contentColor = colorScheme.onSecondaryContainer,
-                ),
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.MoreVert,
-                contentDescription = stringResource(R.string.more_options),
-                modifier = Modifier.size(22.dp),
-            )
+        if (showMoreButton) {
+            FilledTonalIconButton(
+                onClick = onMoreClick,
+                modifier = Modifier.size(42.dp),
+                shape = CircleShape,
+                colors =
+                    IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = colorScheme.secondaryContainer,
+                        contentColor = colorScheme.onSecondaryContainer,
+                    ),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.MoreVert,
+                    contentDescription = stringResource(R.string.more_options),
+                    modifier = Modifier.size(22.dp),
+                )
+            }
         }
     }
 }

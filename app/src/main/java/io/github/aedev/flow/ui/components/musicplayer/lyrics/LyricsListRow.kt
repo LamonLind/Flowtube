@@ -134,7 +134,6 @@ internal fun LyricsListRow(
                     syncOffsetMs = syncOffsetMs,
                     bgVisible = bgVisible,
                     positionProvider = positionProvider,
-                    nextLineTimeMs = presentation.nextLineTimes.getOrNull(index),
                     look = presentation.looks[index],
                     isAutoScrollEnabled = state.isAutoScrollEnabled,
                     displayedCurrentLineIndex = state.deferredCurrentLineIndex,

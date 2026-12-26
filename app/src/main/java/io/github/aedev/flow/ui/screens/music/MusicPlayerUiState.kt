@@ -45,4 +45,5 @@ data class MusicPlayerUiState(
     val lyricsBackground: LyricsBackgroundStyle = LyricsBackgroundStyle.SOLID,
     val lyricsCandidates: List<LyricsCandidate> = emptyList(),
     val isBrowsingLyrics: Boolean = false,
+    val lyricsLoadError: Boolean = false,
 )

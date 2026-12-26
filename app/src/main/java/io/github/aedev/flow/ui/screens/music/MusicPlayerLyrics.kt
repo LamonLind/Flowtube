@@ -141,6 +141,7 @@ internal class MusicPlayerLyrics(
         duration: Int? = null,
         album: String? = null,
     ) {
+        if (uiState.value.currentTrack?.videoId?.let { it != videoId } == true) return
         lyricsJob?.cancel()
         browseLyricsJob?.cancel()
         if (LocalMediaIds.isLocal(videoId)) {
@@ -173,7 +174,16 @@ internal class MusicPlayerLyrics(
                     throw e
                 } catch (e: Exception) {
                     android.util.Log.e("MusicPlayerViewModel", "Lyrics fetch failed", e)
-                    uiState.update { it.copy(isLyricsLoading = false) }
+                    uiState.update {
+                        if (it.currentTrack?.videoId == videoId) {
+                            it.copy(
+                                isLyricsLoading = false,
+                                lyricsLoadError = it.lyrics.isNullOrBlank() && it.syncedLyrics.isEmpty(),
+                            )
+                        } else {
+                            it
+                        }
+                    }
                 }
             }
     }
@@ -183,6 +193,7 @@ internal class MusicPlayerLyrics(
         result: Pair<List<LyricsEntry>, String>,
         durationSeconds: Int,
     ) {
+        if (uiState.value.currentTrack?.videoId?.let { it != videoId } == true) return
         val (entries, providerName) = result
         val hasWords = entries.any { it.words != null }
         val isSynced = lyricsHelper.entriesAreSynced(entries)
@@ -198,6 +209,7 @@ internal class MusicPlayerLyrics(
         uiState.update {
             it.copy(
                 isLyricsLoading = false,
+                lyricsLoadError = false,
                 lyrics = plainText.takeIf { it.isNotBlank() },
                 syncedLyrics =
                     when {
@@ -248,6 +260,13 @@ internal class MusicPlayerLyrics(
             throw e
         } catch (e: Exception) {
             android.util.Log.w("MusicPlayerViewModel", "Lyrics providers failed: ${e.message}")
+            uiState.update {
+                if (it.currentTrack?.videoId == videoId && it.lyrics.isNullOrBlank() && it.syncedLyrics.isEmpty()) {
+                    it.copy(lyricsLoadError = true)
+                } else {
+                    it
+                }
+            }
             null
         }
 
@@ -273,6 +292,7 @@ internal class MusicPlayerLyrics(
         uiState.update {
             it.copy(
                 isLyricsLoading = true,
+                lyricsLoadError = false,
                 lyrics = null,
                 syncedLyrics = emptyList(),
                 lyricsProviderName = "",
@@ -286,6 +306,7 @@ internal class MusicPlayerLyrics(
     private suspend fun loadDeviceLyrics(videoId: String) {
         val savedOffsetMs = lyricsHelper.syncOffset(videoId)
         beginLoading(savedOffsetMs ?: 0L)
+        var failed = false
         val found =
             try {
                 localLyrics.read(videoId)
@@ -293,10 +314,13 @@ internal class MusicPlayerLyrics(
                 throw e
             } catch (e: Exception) {
                 android.util.Log.w("MusicPlayerViewModel", "Device lyrics failed: ${e.message}")
+                failed = true
                 null
             }
         if (found == null) {
-            uiState.update { it.copy(isLyricsLoading = false) }
+            uiState.update {
+                if (it.currentTrack?.videoId == videoId) it.copy(isLyricsLoading = false, lyricsLoadError = failed) else it
+            }
             return
         }
         val entries = withContext(kotlinx.coroutines.Dispatchers.Default) { LyricsUtils.parseLyrics(found.text) }
@@ -305,6 +329,7 @@ internal class MusicPlayerLyrics(
         uiState.update {
             it.copy(
                 isLyricsLoading = false,
+                lyricsLoadError = false,
                 lyrics = text.takeIf(String::isNotBlank),
                 syncedLyrics = if (synced) entries else emptyList(),
                 lyricsProviderName =
@@ -340,6 +365,13 @@ internal class MusicPlayerLyrics(
 
     /** A new song in the player. Online lookups wait for the player to open when lyrics load only on demand. */
     suspend fun onSongChanged(track: MusicTrack) {
+        uiState.update {
+            if (it.currentTrack?.videoId == track.videoId) {
+                it.copy(isLyricsLoading = false, lyricsLoadError = false)
+            } else {
+                it
+            }
+        }
         val local = LocalMediaIds.isLocal(track.videoId)
         val onDemand = playerPreferences.lyricsOnDemand.first()
         val mayFetch =

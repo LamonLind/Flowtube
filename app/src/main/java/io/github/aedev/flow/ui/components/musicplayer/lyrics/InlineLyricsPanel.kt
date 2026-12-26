@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -65,7 +64,7 @@ private val LYRICS_ITEM_FALLBACK_HEIGHT_DP = 68.dp
 private val LYRICS_ITEM_GAP_DP = 16.dp
 private val LYRICS_FADE_TOP_DP = 130.dp
 private val LYRICS_FADE_BOTTOM_DP = 160.dp
-private const val LYRICS_PREVIEW_TIME = 8000L
+private const val LYRICS_PREVIEW_TIME = 5000L
 
 /** The main lyric size, in sp, before long lines are scaled down. */
 internal const val DEFAULT_LYRICS_TEXT_SIZE = 36f
@@ -82,8 +81,10 @@ internal fun InlineLyricsPanel(
     syncedLyrics: List<LyricsEntry>,
     positionProvider: () -> Long,
     isLoading: Boolean,
+    isError: Boolean = false,
     accentColor: Color,
     onSeekTo: (Long) -> Unit,
+    onRetry: () -> Unit = {},
     providerName: String = "",
     textAlign: TextAlign = TextAlign.Center,
     // User-tuned lyric timing nudge. Applied INSIDE the sync loops (which track the raw
@@ -156,7 +157,7 @@ internal fun InlineLyricsPanel(
 
     val latestSyncOffsetMs by rememberUpdatedState(syncOffsetMs)
     LaunchedEffect(lines, active, isPlaying) {
-        if (lines.isEmpty() || !active) return@LaunchedEffect
+        if (lines.isEmpty() || !isSynced || !active) return@LaunchedEffect
         if (!isPlaying) {
             snapshotFlow { latestPositionProvider() to latestSyncOffsetMs }.collect { (_, offset) ->
                 val position = EnhancedMusicPlayerManager.getCurrentPosition() + offset
@@ -208,9 +209,11 @@ internal fun InlineLyricsPanel(
                 .fillMaxSize()
                 .then(if (display.keepScreenOn && active && isPlaying) Modifier.keepScreenOn() else Modifier),
     ) {
-        if (isLoading) {
-            CircularProgressIndicator(
-                color = expressiveAccent,
+        if (isLoading || isError) {
+            LyricsPanelStatus(
+                isLoading = isLoading,
+                accentColor = expressiveAccent,
+                onRetry = onRetry,
                 modifier = Modifier.align(Alignment.Center),
             )
             return@BoxWithConstraints

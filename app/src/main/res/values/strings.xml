@@ -180,8 +180,6 @@
     <string name="lyrics_on_lock_screen_timing">Lock screen lyrics timing</string>
     <string name="lyrics_on_lock_screen_timing_summary">Move lines earlier if they feel late</string>
     <string name="lyrics_in_mini_player">Lyrics in mini player</string>
-    <string name="player_appearance_lyrics_on_cover_title">Lyrics on the cover</string>
-    <string name="player_appearance_lyrics_on_cover_subtitle">The lyrics button shows lyrics in the player instead of a sheet</string>
     <string name="lyrics_in_mini_player_summary">Show the line being sung in place of the artist</string>
     <string name="lyrics_sponsorblock_timing">Fit lyrics to music videos</string>
     <string name="lyrics_sponsorblock_timing_summary">Uses SponsorBlock to skip parts with no music</string>
@@ -320,6 +318,8 @@
     <string name="move_up">Move up</string>
     <string name="move_down">Move down</string>
     <string name="lyrics_not_available">Lyrics not available</string>
+    <string name="lyrics_load_failed">Couldn’t load lyrics</string>
+    <string name="lyrics_resume_sync">Resume sync</string>
     <string name="refresh_lyrics">Refresh lyrics</string>
     <string name="lyrics_save_file">Save as .lrc file</string>
     <plurals name="queue_track_count">

@@ -94,14 +94,17 @@ internal fun NowPlayingLyricsPane(
     backdropColor: Color,
     positionState: State<Long>,
     active: Boolean,
+    modifier: Modifier = Modifier,
 ) {
     InlineLyricsPanel(
         lyrics = uiState.lyrics,
         syncedLyrics = uiState.syncedLyrics,
         positionProvider = { positionState.value },
         isLoading = uiState.isLyricsLoading && active,
+        isError = uiState.lyricsLoadError,
         accentColor = accentColor,
         onSeekTo = { viewModel.seekTo((it - uiState.lyricsSyncOffsetMs).coerceAtLeast(0L)) },
+        onRetry = { viewModel.refreshLyrics() },
         providerName = uiState.lyricsProviderName,
         textAlign = lyricsTextAlignFor(uiState.lyricsTextAlign),
         syncOffsetMs = uiState.lyricsSyncOffsetMs,
@@ -110,7 +113,39 @@ internal fun NowPlayingLyricsPane(
         backdropColor = backdropColor,
         baseTextSize = PANE_LYRICS_TEXT_SIZE,
         display = uiState.lyricsDisplay(),
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize(),
+    )
+}
+
+@Composable
+internal fun NowPlayingLyricsSurface(
+    uiState: MusicPlayerUiState,
+    viewModel: MusicPlayerViewModel,
+    accentColor: Color,
+    backdropColor: Color,
+    contentColor: Color,
+    positionState: State<Long>,
+    active: Boolean,
+    onOpenFullScreen: () -> Unit,
+    fallbackArtwork: @Composable (Modifier) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val hasLyrics = !uiState.lyrics.isNullOrBlank() || uiState.syncedLyrics.isNotEmpty()
+    if (!hasLyrics && !uiState.isLyricsLoading && !uiState.lyricsLoadError) {
+        fallbackArtwork(modifier)
+        return
+    }
+
+    NowPlayingLyricsInPlace(
+        uiState = uiState,
+        viewModel = viewModel,
+        accentColor = accentColor,
+        backdropColor = backdropColor,
+        contentColor = contentColor,
+        positionState = positionState,
+        active = active,
+        onOpenFullScreen = onOpenFullScreen,
+        modifier = modifier,
     )
 }
 
@@ -143,8 +178,8 @@ private fun MusicPlayerViewModel.applyLyricsDisplay(
 }
 
 /**
- * The lyrics in place of the immersive cover on the phone layout, with a button up to the
- * full-screen sheet. [active] is false whenever nobody can see them, so the panel stops.
+ * The portrait player's main lyrics surface, with a shortcut to lyric source and display settings.
+ * [active] is false whenever nobody can see it, so the sync and entrance animation stop.
  */
 @Composable
 internal fun NowPlayingLyricsInPlace(
@@ -160,7 +195,9 @@ internal fun NowPlayingLyricsInPlace(
 ) {
     val appear = remember { Animatable(0f) }
     val appearSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-    LaunchedEffect(appear) { appear.animateTo(1f, appearSpec) }
+    LaunchedEffect(appear, active) {
+        if (active && appear.value < 1f) appear.animateTo(1f, appearSpec)
+    }
     Box(modifier = modifier.graphicsLayer { alpha = appear.value }) {
         NowPlayingLyricsPane(
             uiState = uiState,

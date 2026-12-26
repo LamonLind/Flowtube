@@ -138,6 +138,21 @@ class MusicPlayerLyricsTest {
         }
 
     @Test
+    fun `a provider failure exposes a retryable lyrics error`() =
+        runTest {
+            mockkObject(NetworkState)
+            every { NetworkState.isOnline(any()) } returns true
+            coEvery { helper.getLyrics(any(), any(), any(), any(), any(), any(), any()) } throws IllegalStateException("offline")
+            val state = MutableStateFlow(MusicPlayerUiState(currentTrack = song))
+            val lyrics = MusicPlayerLyrics(context, backgroundScope, state, helper, preferences, reader, downloads::get, timing)
+
+            lyrics.fetch(videoId = "v", artist = "Artist", title = "Song", duration = 200)
+            state.first { it.lyricsLoadError && !it.isLyricsLoading }
+
+            assertThat(state.value.isLyricsLoading).isFalse()
+        }
+
+    @Test
     fun `on demand a song change waits for the player to open, then loads once`() =
         runTest {
             onDemand.value = true
@@ -211,16 +226,16 @@ class MusicPlayerLyricsTest {
         }
 
     @Test
-    fun `a late answer doesn't touch the next song's lyrics`() =
+    fun `a stale track request cannot replace the current track's lyrics`() =
         runTest {
             timingSetting.value = true
             val state = MutableStateFlow(MusicPlayerUiState(currentTrack = mockk { every { videoId } returns "next" }))
 
             lyricsFromProvider(state).fetch(videoId = "v", artist = "Artist", title = "Song", duration = 200)
-            state.first { it.lyricsProviderName.isNotEmpty() }
             advanceUntilIdle()
 
-            assertThat(state.value.syncedLyrics).isEqualTo(providerLines)
+            assertThat(state.value.syncedLyrics).isEmpty()
+            coVerify(exactly = 0) { helper.getLyrics(any(), any(), any(), any(), any(), any(), any()) }
         }
 
     @Test

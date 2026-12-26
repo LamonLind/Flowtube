@@ -45,17 +45,6 @@ internal fun duetSides(lines: List<LyricsEntry>): List<DuetSide?>? {
     }
 }
 
-/** The start time of the next main line after each line, which bounds how long it is sung. */
-internal fun nextMainLineTimes(lines: List<LyricsEntry>): List<Long?> {
-    val result = arrayOfNulls<Long>(lines.size)
-    var next: Long? = null
-    for (i in lines.indices.reversed()) {
-        result[i] = next
-        if (!lines[i].isBackground) next = lines[i].time
-    }
-    return result.toList()
-}
-
 /** A Latin-script line for lyrics in other scripts, made on the device by the platform's ICU. */
 internal object LyricsRomanizer {
     val isAvailable: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
@@ -171,7 +160,6 @@ private val WhiteSpace = Regex("\\s+")
 /** Everything the rows need to dress each line, worked out once per lyrics and settings. */
 internal class LyricsPresentation(
     val looks: List<LyricsLineLook>,
-    val nextLineTimes: List<Long?>,
     val romanizations: List<String?>,
     val romanizationOnly: Boolean,
     val showTranslation: Boolean,
@@ -204,7 +192,7 @@ internal fun lyricsPresentation(
                 null -> LyricsLineLook(baseTextSize, LINE_SPACING, primary, userAlign, backdrop)
             }
         }
-    return LyricsPresentation(looks, nextMainLineTimes(lines), romanizations, romanizationOnly, showTranslation)
+    return LyricsPresentation(looks, romanizations, romanizationOnly, showTranslation)
 }
 
 private const val LINE_SPACING = 1.3f

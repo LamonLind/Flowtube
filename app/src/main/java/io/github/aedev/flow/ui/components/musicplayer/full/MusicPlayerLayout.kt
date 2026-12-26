@@ -7,16 +7,16 @@ import io.github.aedev.flow.ui.utils.isMediumWidth
 
 /** How the expanded music player arranges itself in the current window. */
 internal enum class MusicPlayerLayout {
-    /** Phones held upright: one column, lyrics and queue as sheets. */
+    /** Phones held upright: compact track header, lyrics, and fixed transport controls. */
     COMPACT,
 
     /** Short landscape windows (phones turned sideways, small tablets): cover left, the rest right. */
     SPLIT,
 
-    /** Upright tablets and unfolded foldables: the phone column, centred and a little larger. */
+    /** Upright tablets and unfolded foldables: a wider portrait column with persistent lyrics. */
     PORTRAIT_LARGE,
 
-    /** Wide landscape windows: the player beside a pane holding Up next and Lyrics. */
+    /** Wide landscape windows: the player beside its persistent lyrics pane. */
     WIDE,
 }
 

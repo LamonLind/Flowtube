@@ -161,7 +161,6 @@ internal fun LyricsLine(
     syncOffsetMs: Long,
     bgVisible: Boolean,
     positionProvider: () -> Long,
-    nextLineTimeMs: Long?,
     look: LyricsLineLook,
     isAutoScrollEnabled: Boolean,
     displayedCurrentLineIndex: Int,
@@ -248,7 +247,6 @@ internal fun LyricsLine(
                 isPlaying = isPlaying,
                 syncOffsetMs = syncOffsetMs,
                 positionProvider = positionProvider,
-                nextLineTimeMs = nextLineTimeMs,
                 look = look,
                 isAutoScrollEnabled = isAutoScrollEnabled,
                 displayedCurrentLineIndex = displayedCurrentLineIndex,
@@ -284,7 +282,6 @@ private fun LyricBody(
     isPlaying: Boolean,
     syncOffsetMs: Long,
     positionProvider: () -> Long,
-    nextLineTimeMs: Long?,
     look: LyricsLineLook,
     isAutoScrollEnabled: Boolean,
     displayedCurrentLineIndex: Int,
@@ -357,14 +354,13 @@ private fun LyricBody(
                 lineHeightStyle = LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.Both),
             )
         val words =
-            remember(item, mainText, nextLineTimeMs) {
-                val source = item.words?.takeIf { it.isNotEmpty() }
-                val given = if (romanizedMain != null) source?.let { romanizedWordTimings(mainText, it) } else source
-                if (given != null) {
-                    splitTrailingHyphenWord(sanitizeWordTimestamps(given)).first
-                } else {
-                    synthesizeWordTimings(mainText, item.time, nextLineTimeMs)
-                }
+            remember(item, mainText) {
+                item.words
+                    ?.takeIf { it.isNotEmpty() }
+                    ?.let { source ->
+                        val given = if (romanizedMain != null) romanizedWordTimings(mainText, source) else source
+                        splitTrailingHyphenWord(sanitizeWordTimestamps(given)).first
+                    }.orEmpty()
             }
 
         if (isSynced && words.isNotEmpty() && (isActiveLine || lineDistance <= KARAOKE_WINDOW)) {

@@ -22,17 +22,17 @@ import androidx.compose.ui.unit.min
 
 private val SplitHorizontalPadding = 24.dp
 private val SplitVerticalPadding = 12.dp
-private val SplitGap = 32.dp
-private val SplitRowGap = 10.dp
+private val SplitGap = 20.dp
+private val SplitRowGap = 8.dp
 
 /**
- * Short landscape windows: the cover on the start side at the height the window allows, and the
- * details and controls beside it, centred and scrolling only when a very short window needs it.
+ * Landscape windows keep artwork and transport together on the start side, with lyrics alongside.
  */
 @Composable
 internal fun SplitPlayerLayout(
     slots: NowPlayingSlots,
     queueFraction: () -> Float,
+    lyrics: @Composable (Modifier) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(
@@ -44,36 +44,42 @@ internal fun SplitPlayerLayout(
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .padding(horizontal = SplitHorizontalPadding, vertical = SplitVerticalPadding),
     ) {
-        val artworkSize = min(maxHeight, maxWidth * 0.42f)
+        val artworkSize = min(maxHeight, (maxWidth - SplitGap) * 0.42f)
         val columnHeight = maxHeight
         Row(
             modifier = Modifier.fillMaxSize(),
             horizontalArrangement = Arrangement.spacedBy(SplitGap),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Top,
         ) {
-            slots.artwork(
-                Modifier
-                    .size(artworkSize)
-                    .graphicsLayer {
-                        val scale = 1f - queueFraction() * 0.10f
-                        scaleX = scale
-                        scaleY = scale
-                    },
-            )
             Column(
                 modifier =
                     Modifier
-                        .weight(1f)
+                        .weight(0.46f)
                         .verticalScroll(rememberScrollState())
                         .heightIn(min = columnHeight),
-                verticalArrangement = Arrangement.spacedBy(SplitRowGap, Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(SplitRowGap),
             ) {
                 slots.topBar(Modifier)
                 slots.header(Modifier)
+                slots.artwork(
+                    Modifier
+                        .size(artworkSize)
+                        .graphicsLayer {
+                            val scale = 1f - queueFraction() * 0.10f
+                            scaleX = scale
+                            scaleY = scale
+                        },
+                )
                 slots.progress(Modifier)
                 slots.controls(Modifier)
                 slots.actions(Modifier)
             }
+            lyrics(
+                Modifier
+                    .weight(0.54f)
+                    .fillMaxSize(),
+            )
         }
     }
 }

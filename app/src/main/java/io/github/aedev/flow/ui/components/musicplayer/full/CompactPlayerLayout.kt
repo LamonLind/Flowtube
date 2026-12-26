@@ -16,8 +16,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * The phone layout: one column, with the cover taking whatever height the controls leave it. As
- * the queue is pulled up the column fades and the cover shrinks, read per frame in the draw phase.
+ * The portrait layout keeps track identity at the top, lyrics in the flexible center, and
+ * transport actions at the bottom. As the queue is pulled up the column fades, read in draw.
  */
 @Composable
 internal fun CompactPlayerLayout(
@@ -46,6 +46,7 @@ internal fun CompactPlayerLayout(
         ) {
             slots.topBar(Modifier.statusBarsPadding())
             if (lyrics != null) {
+                slots.header(sidePadding)
                 lyrics(Modifier.fillMaxWidth().weight(1f))
             } else {
                 Spacer(modifier = Modifier.weight(1f))
@@ -62,7 +63,7 @@ internal fun CompactPlayerLayout(
             }
         }
         Spacer(modifier = Modifier.height(16.dp))
-        slots.header(sidePadding)
+        if (lyrics == null) slots.header(sidePadding)
         Spacer(modifier = Modifier.height(24.dp))
         slots.progress(sidePadding)
         Spacer(modifier = Modifier.height(26.dp))
