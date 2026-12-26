@@ -137,8 +137,10 @@ internal fun FullMusicPlayerContent(
         showLyricsSheet ||
             (
                 isPlayerSheetExpanded &&
-                    (uiState.isLyricsLoading || uiState.lyricsLoadError ||
-                        !uiState.lyrics.isNullOrBlank() || uiState.syncedLyrics.isNotEmpty())
+                    (
+                        uiState.isLyricsLoading || uiState.lyricsLoadError ||
+                            !uiState.lyrics.isNullOrBlank() || uiState.syncedLyrics.isNotEmpty()
+                    )
             )
     DisposableEffect(lyricsShown) {
         onLyricsShownChange(lyricsShown)
@@ -222,9 +224,13 @@ internal fun FullMusicPlayerContent(
                 allowed = videoPlayer == null && (immersiveBackground || !hideArtwork),
                 running =
                     isPlayerSheetExpanded && !showLyricsSheet && !queueCoversArtwork &&
-                        (layout == MusicPlayerLayout.WIDE || layout == MusicPlayerLayout.SPLIT ||
-                            (!uiState.isLyricsLoading && !uiState.lyricsLoadError &&
-                                uiState.lyrics.isNullOrBlank() && uiState.syncedLyrics.isEmpty())),
+                        (
+                            layout == MusicPlayerLayout.WIDE || layout == MusicPlayerLayout.SPLIT ||
+                                (
+                                    !uiState.isLyricsLoading && !uiState.lyricsLoadError &&
+                                        uiState.lyrics.isNullOrBlank() && uiState.syncedLyrics.isEmpty()
+                                )
+                        ),
                 tallSpace = immersiveBackground && layout != MusicPlayerLayout.WIDE && layout != MusicPlayerLayout.SPLIT,
                 shown = artworkDragPreview == null && previewDirection == null,
             )
@@ -332,8 +338,10 @@ internal fun FullMusicPlayerContent(
 
         val compactLyricsVisible =
             (layout == MusicPlayerLayout.COMPACT || layout == MusicPlayerLayout.PORTRAIT_LARGE) &&
-                (uiState.isLyricsLoading || uiState.lyricsLoadError ||
-                    !uiState.lyrics.isNullOrBlank() || uiState.syncedLyrics.isNotEmpty())
+                (
+                    uiState.isLyricsLoading || uiState.lyricsLoadError ||
+                        !uiState.lyrics.isNullOrBlank() || uiState.syncedLyrics.isNotEmpty()
+                )
         val lyricsDim =
             animateFloatAsState(
                 targetValue = if (isPlayerSheetExpanded && compactLyricsVisible) IN_PLACE_LYRICS_DIM else 0f,
