@@ -141,7 +141,13 @@ internal class MusicPlayerLyrics(
         duration: Int? = null,
         album: String? = null,
     ) {
-        if (uiState.value.currentTrack?.videoId?.let { it != videoId } == true) return
+        if (
+            uiState.value.currentTrack
+                ?.videoId
+                ?.let { it != videoId } == true
+        ) {
+            return
+        }
         lyricsJob?.cancel()
         browseLyricsJob?.cancel()
         if (LocalMediaIds.isLocal(videoId)) {
@@ -193,7 +199,13 @@ internal class MusicPlayerLyrics(
         result: Pair<List<LyricsEntry>, String>,
         durationSeconds: Int,
     ) {
-        if (uiState.value.currentTrack?.videoId?.let { it != videoId } == true) return
+        if (
+            uiState.value.currentTrack
+                ?.videoId
+                ?.let { it != videoId } == true
+        ) {
+            return
+        }
         val (entries, providerName) = result
         val hasWords = entries.any { it.words != null }
         val isSynced = lyricsHelper.entriesAreSynced(entries)

@@ -359,7 +359,7 @@ private fun LyricBody(
                     ?.takeIf { it.isNotEmpty() }
                     ?.let { source ->
                         val given = if (romanizedMain != null) romanizedWordTimings(mainText, source) else source
-                        splitTrailingHyphenWord(sanitizeWordTimestamps(given)).first
+                        splitTrailingHyphenWord(sanitizeWordTimestamps(given.orEmpty())).first
                     }.orEmpty()
             }
 

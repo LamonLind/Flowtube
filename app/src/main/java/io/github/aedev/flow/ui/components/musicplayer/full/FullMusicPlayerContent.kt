@@ -57,6 +57,8 @@ import io.github.aedev.flow.ui.screens.music.sharedMusicPlayerViewModel
 import io.github.aedev.flow.ui.utils.LocalWindowIsLandscape
 import io.github.aedev.flow.ui.utils.LocalWindowSizeClass
 
+private const val IN_PLACE_LYRICS_DIM = 0.6f
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun FullMusicPlayerContent(
