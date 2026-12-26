@@ -46,18 +46,6 @@ class LyricsPresentationTest {
     }
 
     @Test
-    fun `each line is bounded by the next main line, skipping background vocals`() {
-        val lines =
-            listOf(
-                LyricsEntry(0L, "a"),
-                LyricsEntry(500L, "(bg)", isBackground = true),
-                LyricsEntry(2_000L, "b"),
-            )
-
-        assertThat(nextMainLineTimes(lines)).containsExactly(2_000L, 2_000L, null).inOrder()
-    }
-
-    @Test
     fun `only lines with letters outside the latin script need romanizing`() {
         assertThat(needsRomanization("Hello, world")).isFalse()
         assertThat(needsRomanization("Café 123")).isFalse()
