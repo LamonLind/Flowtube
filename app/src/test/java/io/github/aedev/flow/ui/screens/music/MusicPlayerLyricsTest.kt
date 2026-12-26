@@ -293,7 +293,7 @@ class MusicPlayerLyricsTest {
     fun `a source picked by hand is not swapped by a run still going`() =
         runTest {
             answerEarlyThenSwap()
-            val track = mockk<MusicTrack>(relaxed = true)
+            val track = mockk<MusicTrack>(relaxed = true) { every { videoId } returns "dQw4w9WgXcQ" }
             val picked = listOf(LyricsEntry(1_000L, "picked one"), LyricsEntry(20_000L, "picked two"))
             val state = MutableStateFlow(MusicPlayerUiState(currentTrack = track))
             val lyrics = MusicPlayerLyrics(context, backgroundScope, state, helper, preferences, reader, downloads::get, timing)
@@ -334,7 +334,7 @@ class MusicPlayerLyricsTest {
         runTest {
             answerEarlyThenSwap()
             coEvery { helper.syncOffset("dQw4w9WgXcQ") } returns -500L
-            val track = mockk<MusicTrack>(relaxed = true)
+            val track = mockk<MusicTrack>(relaxed = true) { every { videoId } returns "dQw4w9WgXcQ" }
             val state = MutableStateFlow(MusicPlayerUiState(currentTrack = track))
             val lyrics = MusicPlayerLyrics(context, backgroundScope, state, helper, preferences, reader, downloads::get, timing)
 

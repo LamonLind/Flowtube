@@ -101,7 +101,14 @@ class LyricsPanelStateTest {
     @Test
     fun `active line selection follows the current main line and skips instrumental gaps`() {
         assertThat(mainLineAt(lines, 5_500L)).isEqualTo(2)
-        assertThat(mainLineAt(lines, 3_000L)).isNull()
+        val withBreak =
+            listOf(
+                LyricsEntry(0L, ""),
+                LyricsEntry(1_000L, "sung"),
+                LyricsEntry(70_000L, "after"),
+                LyricsEntry(80_000L, "last"),
+            )
+        assertThat(mainLineAt(withBreak, 30_000L)).isNull()
     }
 
     @Test
